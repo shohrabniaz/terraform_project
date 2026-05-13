@@ -33,7 +33,7 @@ locals {
 resource "aws_db_instance" "postgres_db" {
   depends_on = [aws_db_subnet_group.rds_subnet_group]
 
-  identifier                 = "soley-postgres-db"
+  identifier                 = "meridian-postgres-db"
   engine                     = "postgres"
   engine_version             = "14.7"
   instance_class             = "db.t3.micro"
@@ -98,7 +98,7 @@ locals {
 resource "aws_db_instance" "postgres_db" {
   depends_on = [aws_db_subnet_group.rds_subnet_group]
 
-  identifier                 = "soley-postgres-db"
+  identifier                 = "meridian-postgres-db"
   engine                     = "postgres"
   engine_version             = "14.7"
   instance_class             = "db.t3.micro"

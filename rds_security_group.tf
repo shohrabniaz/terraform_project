@@ -1,5 +1,5 @@
 resource "aws_security_group" "rds_sg" {
-  name        = "soley-rds-sg"
+  name        = "meridian-rds-sg"
   description = "Security group for the Soley RDS"
   vpc_id      = aws_vpc.soley.id
 

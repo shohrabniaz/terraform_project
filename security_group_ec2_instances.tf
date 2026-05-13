@@ -1,6 +1,6 @@
 ## Security group for Frontend EC2 instances
 resource "aws_security_group" "frontend_ec2_sg" {
-  name        = "soleydash-frontend-sg"
+  name        = "meridian-frontend-sg"
   description = "Security group for the Frontend EC2 instances"
   vpc_id      = aws_vpc.soley.id
 
@@ -29,7 +29,7 @@ resource "aws_security_group" "frontend_ec2_sg" {
 
 # Backend EC2 Security Group
 resource "aws_security_group" "backend_ec2_sg" {
-  name        = "soleydash-api-sg"
+  name        = "meridian-api-sg"
   description = "Security group for the Backend EC2 instances"
   vpc_id      = aws_vpc.soley.id
 

@@ -1,6 +1,28 @@
+# Terraform state — NEVER commit these
 *.tfstate
-.terraform.lock.hcl
-terraform-provider-aws_v5.17.0_x5.exe
-.terraform/*
-terraform.tfvars
+*.tfstate.*
+*.tfplan
+crash.log
+crash.*.log
 
+# Terraform local
+.terraform/
+.terraform.lock.hcl
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Provider binaries
+terraform-provider-*.exe
+
+# Variable files (often hold secrets)
+*.tfvars
+*.tfvars.json
+!*.example.tfvars
+
+# Editor
+.DS_Store
+.idea/
+.vscode/
+*.swp

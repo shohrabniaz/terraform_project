@@ -1,6 +1,6 @@
 #updatePM
 resource "aws_db_parameter_group" "postgres_db_parameter_group" {
-  name   = "soley-postgres-db-parameter-group"
+  name   = "meridian-postgres-db-parameter-group"
   family = "postgres14"
 
   parameter {

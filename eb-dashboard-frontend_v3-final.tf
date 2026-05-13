@@ -1,5 +1,5 @@
 locals {
-  frontend_elasticapp          = "soleydash-frontend"
+  frontend_elasticapp          = "meridian-frontend"
   frontend_beanstalkappenv     = "soledash-frontend-env"
   frontend_solution_stack_name = "64bit Amazon Linux 2 v5.8.5 running Node.js 18"
   frontend_tier                = "WebServer"
@@ -9,14 +9,14 @@ locals {
 }
 
 
-resource "aws_acm_certificate" "soleydash_frontend_cert" {
-  domain_name       = "soleydash-dev.soleydash.com"
+resource "aws_acm_certificate" "meridian_frontend_cert" {
+  domain_name       = "meridian-dev.meridian.dev"
   validation_method = "DNS"
 }
 
-resource "aws_route53_record" "soleydash_frontend_validation" {
+resource "aws_route53_record" "meridian_frontend_validation" {
   for_each = {
-    for dvo in aws_acm_certificate.soleydash_frontend_cert.domain_validation_options : dvo.domain_name => {
+    for dvo in aws_acm_certificate.meridian_frontend_cert.domain_validation_options : dvo.domain_name => {
       name   = dvo.resource_record_name
       type   = dvo.resource_record_type
       record = dvo.resource_record_value
@@ -29,9 +29,9 @@ resource "aws_route53_record" "soleydash_frontend_validation" {
   zone_id = "Z05967163Q1CIUEEAALTF"
 }
 
-resource "aws_acm_certificate_validation" "soleydash_frontend_cert_validation" {
-  certificate_arn         = aws_acm_certificate.soleydash_frontend_cert.arn
-  validation_record_fqdns = [for record in aws_route53_record.soleydash_frontend_validation : record.fqdn]
+resource "aws_acm_certificate_validation" "meridian_frontend_cert_validation" {
+  certificate_arn         = aws_acm_certificate.meridian_frontend_cert.arn
+  validation_record_fqdns = [for record in aws_route53_record.meridian_frontend_validation : record.fqdn]
 }
 
 resource "aws_elastic_beanstalk_application" "frontend_elasticapp" {
@@ -54,13 +54,13 @@ resource "aws_elastic_beanstalk_environment" "frontend_elasticenv" {
   setting {
     namespace = "aws:ec2:vpc"
     name      = "Subnets"
-    value     = join(",", [aws_subnet.soley-private-subnet-1.id, aws_subnet.soley-private-subnet-2.id])
+    value     = join(",", [aws_subnet.meridian-private-subnet-1.id, aws_subnet.meridian-private-subnet-2.id])
   }
 
   setting {
     namespace = "aws:ec2:vpc"
     name      = "ELBSubnets"
-    value     = join(",", [aws_subnet.soley-private-subnet-1.id, aws_subnet.soley-private-subnet-2.id])
+    value     = join(",", [aws_subnet.meridian-private-subnet-1.id, aws_subnet.meridian-private-subnet-2.id])
   }
 
   setting {
@@ -84,7 +84,7 @@ resource "aws_elastic_beanstalk_environment" "frontend_elasticenv" {
   setting {
     namespace = "aws:elbv2:listener:443"
     name      = "SSLCertificateArns"
-    value     = aws_acm_certificate_validation.soleydash_frontend_cert_validation.certificate_arn
+    value     = aws_acm_certificate_validation.meridian_frontend_cert_validation.certificate_arn
   }
 
   setting {
@@ -167,6 +167,6 @@ resource "aws_elastic_beanstalk_environment" "frontend_elasticenv" {
   }
 
   depends_on = [
-    aws_elastic_beanstalk_environment.elasticenv,  # This is the dependency on the soleydash-api Elastic Beanstalk environment
+    aws_elastic_beanstalk_environment.elasticenv,  # This is the dependency on the meridian-api Elastic Beanstalk environment
   ]
 }
