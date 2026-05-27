@@ -1,6 +1,5 @@
-#updatePM
-resource "aws_db_parameter_group" "postgres_db_parameter_group" {
-  name   = "meridian-postgres-db-parameter-group"
+resource "aws_db_parameter_group" "postgres" {
+  name   = "${local.name_prefix}-postgres-pg"
   family = "postgres14"
 
   parameter {
@@ -9,6 +8,6 @@ resource "aws_db_parameter_group" "postgres_db_parameter_group" {
   }
 
   tags = {
-    Name = "Soley Postgres DB Parameter Group"
+    Name = "${local.name_prefix}-postgres-pg"
   }
 }

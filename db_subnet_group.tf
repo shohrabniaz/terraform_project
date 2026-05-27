@@ -1,9 +1,8 @@
-#updatesubnetgroup
-resource "aws_db_subnet_group" "rds_subnet_group" {
-  name       = "meridian-rds-subnet-group"
-  subnet_ids = [aws_subnet.meridian-private-subnet-1.id, aws_subnet.meridian-private-subnet-2.id]
+resource "aws_db_subnet_group" "rds" {
+  name       = "${local.name_prefix}-rds-subnet-group"
+  subnet_ids = [aws_subnet.private_1.id, aws_subnet.private_2.id]
 
   tags = {
-    Name = "Soley RDS Subnet Group"
+    Name = "${local.name_prefix}-rds-subnet-group"
   }
 }
