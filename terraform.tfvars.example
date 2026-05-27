@@ -1,0 +1,34 @@
+# Copy to terraform.tfvars and fill in your values. terraform.tfvars is
+# gitignored so it never ends up in version control.
+
+# Identity
+project_name = "meridian"
+environment  = "dev"
+aws_region   = "us-west-1"
+
+# DNS — must reference a Route 53 zone you control
+route53_zone_id = "Z0123456789ABCDEFGHIJ"
+domain_name     = "example.com"
+api_subdomain      = "api-dev"
+frontend_subdomain = "app-dev"
+
+# EC2 key pair must already exist in the chosen region
+ec2_key_pair_name = "my-keypair"
+
+# RDS
+rds_multi_az       = false
+rds_instance_class = "db.t3.micro"
+
+# OAuth integration (optional — leave blank to defer wiring)
+# oauth_username         = ""
+# oauth_password         = ""
+# oauth_subscription_key = ""
+# oauth_tenant_id        = ""
+# oauth_client_id        = ""
+# oauth_client_secret    = ""
+
+# Generic third-party API integration (optional)
+# thirdparty_access_token = ""
+# thirdparty_vault        = ""
+# thirdparty_project      = ""
+# thirdparty_url          = ""

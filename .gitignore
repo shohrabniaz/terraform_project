@@ -19,6 +19,7 @@ terraform-provider-*.exe
 # Variable files (often hold secrets)
 *.tfvars
 *.tfvars.json
+!terraform.tfvars.example
 !*.example.tfvars
 
 # Editor
