@@ -1,4 +1,5 @@
-aws_region = "us-west-1"
+aws_region  = "us-west-1"
+aws_profile = null
 
 project_name = "meridian"
 environment  = "dev"

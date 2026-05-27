@@ -4,6 +4,12 @@ variable "aws_region" {
   default     = "us-west-1"
 }
 
+variable "aws_profile" {
+  description = "Optional local AWS CLI profile name. Leave null to use the default provider credential chain."
+  type        = string
+  default     = null
+}
+
 variable "project_name" {
   description = "Short project name used in resource names and tags."
   type        = string
