@@ -8,7 +8,7 @@ resource "aws_security_group" "frontend_ec2_sg" {
     protocol    = "tcp"
     from_port   = 22
     to_port     = 22
-    cidr_blocks = ["0.0.0.0/0"] # Allow SSH from anywhere, will adjust it later
+    cidr_blocks = var.admin_ssh_cidr_blocks
   }
 
   ingress {
@@ -34,10 +34,10 @@ resource "aws_security_group" "backend_ec2_sg" {
   vpc_id      = aws_vpc.soley.id
 
   ingress {
-    protocol        = "tcp"
-    from_port       = 22
-    to_port         = 22
-    cidr_blocks     = ["0.0.0.0/0"]  # Allowing SSH from anywhere, will adjust it later
+    protocol    = "tcp"
+    from_port   = 22
+    to_port     = 22
+    cidr_blocks = var.admin_ssh_cidr_blocks
   }
 
   ingress {
@@ -54,16 +54,3 @@ resource "aws_security_group" "backend_ec2_sg" {
     cidr_blocks = ["0.0.0.0/0"]
   }
 }
-/*
-# Security Group Rule for Backend EC2 to RDS communication
-resource "aws_security_group_rule" "backend_to_rds" {
-  type                     = "ingress"
-  security_group_id        = aws_security_group.rds_sg.id
-  source_security_group_id = aws_security_group.backend_ec2_sg.id
-  protocol                 = "tcp"
-  from_port                = 5432
-  to_port                  = 5432
-  description              = "Allow PostgreSQL traffic from Backend EC2 instances to RDS"
-}*/
-
-

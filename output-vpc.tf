@@ -22,3 +22,13 @@ output "private_subnet2_id" {
   description = "The ID of the second private subnet"
   value       = aws_subnet.meridian-private-subnet-2.id
 }
+
+output "frontend_url" {
+  description = "Frontend DNS name."
+  value       = "https://${aws_route53_record.frontend_domain_record.name}"
+}
+
+output "api_url" {
+  description = "API DNS name."
+  value       = "https://${aws_route53_record.backend_domain_record.name}"
+}

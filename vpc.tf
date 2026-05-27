@@ -1,10 +1,12 @@
-## Resource-1: Create VPC for Soley IMS in AWS
+## Resource-1: Create VPC for Meridian in AWS
 resource "aws_vpc" "soley" {
   cidr_block           = var.vpc_cidr_block
   enable_dns_hostnames = true
   enable_dns_support   = true
   tags = {
-    "Name" = "soley"
+    Name        = "${var.project_name}-${var.environment}-vpc"
+    Project     = var.project_name
+    Environment = var.environment
   }
 }
 

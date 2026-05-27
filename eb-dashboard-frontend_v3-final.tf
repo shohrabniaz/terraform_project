@@ -1,6 +1,6 @@
 locals {
   frontend_elasticapp          = "meridian-frontend"
-  frontend_beanstalkappenv     = "soledash-frontend-env"
+  frontend_beanstalkappenv     = "${var.project_name}-${var.environment}-frontend"
   frontend_solution_stack_name = "64bit Amazon Linux 2 v5.8.5 running Node.js 18"
   frontend_tier                = "WebServer"
   frontend_instance_type       = "t2.micro"
@@ -10,7 +10,7 @@ locals {
 
 
 resource "aws_acm_certificate" "meridian_frontend_cert" {
-  domain_name       = "meridian-dev.meridian.dev"
+  domain_name       = "${var.environment}.${var.domain_name}"
   validation_method = "DNS"
 }
 
@@ -26,7 +26,7 @@ resource "aws_route53_record" "meridian_frontend_validation" {
   type    = each.value.type
   records = [each.value.record]
   ttl     = 60
-  zone_id = "Z05967163Q1CIUEEAALTF"
+  zone_id = var.route53_zone_id
 }
 
 resource "aws_acm_certificate_validation" "meridian_frontend_cert_validation" {
@@ -36,7 +36,7 @@ resource "aws_acm_certificate_validation" "meridian_frontend_cert_validation" {
 
 resource "aws_elastic_beanstalk_application" "frontend_elasticapp" {
   name        = local.frontend_elasticapp
-  description = "Soleydashboard frontend Elastic Beanstalk Application"
+  description = "Meridian frontend Elastic Beanstalk application"
 }
 
 resource "aws_elastic_beanstalk_environment" "frontend_elasticenv" {
@@ -104,7 +104,7 @@ resource "aws_elastic_beanstalk_environment" "frontend_elasticenv" {
     name      = "InstanceType"
     value     = local.frontend_instance_type
   }
-  
+
   setting {
     namespace = "aws:ec2:vpc"
     name      = "ELBScheme"
@@ -123,43 +123,18 @@ resource "aws_elastic_beanstalk_environment" "frontend_elasticenv" {
     value     = local.frontend_maxsize
   }
 
-  /*# Environment properties:
-  setting {
-    namespace = "aws:elasticbeanstalk:application:environment"
-    name      = "DANGEROUSLY_DISABLE_HOST_CHECK"
-    value     = "true"
-  }
-
-  setting {
-    namespace = "aws:elasticbeanstalk:application:environment"
-    name      = "NODE_ENV"
-    value     = "dev"
-  }
-
-  setting {
-    namespace = "aws:elasticbeanstalk:application:environment"
-    name      = "NPM_USE_PRODUCTION"
-    value     = "false"
-  }
-
-  setting {
-    namespace = "aws:elasticbeanstalk:application:environment"
-    name      = "PORT"
-    value     = "8000"
-  }*/
-
   setting {
     namespace = "aws:autoscaling:launchconfiguration"
     name      = "EC2KeyName"
-    value     = "soley"
+    value     = var.ec2_key_name
   }
 
-    setting {
+  setting {
     namespace = "aws:autoscaling:launchconfiguration"
     name      = "SecurityGroups"
     value     = aws_security_group.frontend_ec2_sg.id
   }
-  
+
   setting {
     namespace = "aws:elbv2:loadbalancer"
     name      = "SecurityGroups"
@@ -167,6 +142,6 @@ resource "aws_elastic_beanstalk_environment" "frontend_elasticenv" {
   }
 
   depends_on = [
-    aws_elastic_beanstalk_environment.elasticenv,  # This is the dependency on the meridian-api Elastic Beanstalk environment
+    aws_elastic_beanstalk_environment.elasticenv,
   ]
 }

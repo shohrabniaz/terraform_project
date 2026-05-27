@@ -1,0 +1,35 @@
+aws_region = "us-west-1"
+
+project_name = "meridian"
+environment  = "dev"
+
+domain_name     = "meridian.dev"
+route53_zone_id = "Z00000000000000000000"
+
+ec2_key_name                   = "meridian-dev"
+deployment_artifacts_bucket_name = "meridian-dev-deployment-artifacts-example"
+
+admin_ssh_cidr_blocks = [
+  "203.0.113.10/32"
+]
+
+vpc_cidr_block             = "10.0.0.0/16"
+public_subnet1_cidr_block  = "10.0.1.0/24"
+public_subnet2_cidr_block  = "10.0.2.0/24"
+private_subnet1_cidr_block = "10.0.3.0/24"
+private_subnet2_cidr_block = "10.0.4.0/24"
+
+availability_zone1 = "us-west-1a"
+availability_zone2 = "us-west-1b"
+
+username         = "replace-me"
+password         = "replace-me"
+subscription_key = "replace-me"
+tenant_id        = "replace-me"
+client_secret    = "replace-me"
+client_id        = "replace-me"
+
+cdd_access_token = "replace-me"
+cdd_vault        = "replace-me"
+cdd_project      = "replace-me"
+cdd_url          = "https://example.invalid"

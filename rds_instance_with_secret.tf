@@ -1,7 +1,7 @@
 resource "random_password" "rds_password" {
   length           = 16
   special          = true
-  override_special = "/%&" 
+  override_special = "/%&"
 }
 
 resource "aws_secretsmanager_secret" "rds_secrets" {
@@ -54,7 +54,9 @@ resource "aws_db_instance" "postgres_db" {
   backup_window              = "03:00-06:00"
 
   tags = {
-    Name = "Postgres DB"
+    Name        = "${var.project_name}-${var.environment}-postgres"
+    Project     = var.project_name
+    Environment = var.environment
   }
 }
 

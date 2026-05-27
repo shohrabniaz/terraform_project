@@ -22,7 +22,7 @@ resource "aws_secretsmanager_secret_version" "db_config_secrets_version" {
 }*/
 
 resource "aws_secretsmanager_secret" "db_config_secrets" {
-  name = "dev/soleyapi/db"
+  name = "${var.environment}/${var.project_name}/db"
 }
 
 resource "aws_secretsmanager_secret_version" "db_config_secrets_version" {

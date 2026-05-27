@@ -1,82 +1,135 @@
-# meridian — AWS infrastructure
+# Meridian AWS Platform
 
-Terraform for a small SaaS dashboard product: React frontend, Python API backend, PostgreSQL, all on AWS Elastic Beanstalk with Route 53 in front.
+Production-shaped Terraform for a small SaaS dashboard on AWS. Meridian provisions the network, application runtime, database, secrets, DNS, TLS, and artifact storage needed to run a React frontend and Python API backed by PostgreSQL.
 
-Built as a hands-on reference for what a *minimal* but *complete* AWS web app looks like end-to-end in Terraform — no module fan-out, no abstractions, every resource explicit so it can be read top to bottom.
+This repository was previously a generic `terraform_project`; the project identity is now Meridian, with `meridian-aws-platform` as the recommended repository name.
 
-> Companion to [`multi-cloud-iac-examples`](https://github.com/shohrabniaz/multi-cloud-iac-examples). That one shows breadth (one example per pattern, three clouds). This one shows depth — a single complete stack.
+## What this deploys
+
+- A two-AZ VPC with public and private subnets
+- Internet gateway, NAT gateway, and route tables
+- Internal Elastic Beanstalk environments for the API and frontend
+- Application load balancers with ACM certificates
+- Route 53 DNS records for frontend and API hostnames
+- Private RDS PostgreSQL 14 instance
+- Secrets Manager entries for database and integration credentials
+- S3 bucket for deployment artifacts and schema seed files
+- IAM roles and policies for Elastic Beanstalk and RDS restore access
 
 ## Architecture
 
 ```mermaid
 graph LR
-  U[User] --> R53[Route 53<br/>meridian.dev]
-  R53 --> ALBFE[ALB - frontend]
-  R53 --> ALBAPI[ALB - api]
-  ALBFE --> EBFE[Elastic Beanstalk<br/>Frontend - React]
-  ALBAPI --> EBAPI[Elastic Beanstalk<br/>API - Python]
-  EBAPI --> RDS[(RDS PostgreSQL 14<br/>private subnet)]
-  EBAPI --> SM[Secrets Manager<br/>DB + integrations]
-  S3[S3] -. SQL seed .-> RDS
+  U[User] --> R53[Route 53]
+  R53 --> FEALB[Frontend ALB]
+  R53 --> APIALB[API ALB]
+  FEALB --> FEEB[Elastic Beanstalk frontend]
+  APIALB --> APIEB[Elastic Beanstalk API]
+  APIEB --> RDS[(RDS PostgreSQL 14)]
+  APIEB --> SM[Secrets Manager]
+  S3[S3 deployment artifacts] -. seed files .-> RDS
 ```
 
-## Files
+Default DNS names are derived from `environment` and `domain_name`:
 
-```
-terraform_project/
-├── vpc.tf                                    VPC, IGW, NAT, route tables, subnets
-├── security_group_alb.tf                     ALB ingress SG
-├── security_group_ec2_instances.tf           EB instance SG
-├── rds_security_group.tf                     RDS SG (DB port from EB SG only)
-├── rds_parameter_group.tf                    PG 14 parameter group
-├── db_subnet_group.tf                        Subnet group for RDS multi-AZ
-├── rds_instance_with_secret.tf               RDS instance, password from SM
-├── rds_restore_schema_from_s3.tf             S3 -> RDS schema bootstrap
-├── eb-meridian-backend-api_v3-final.tf       EB env: API
-├── eb-dashboard-frontend_v3-final.tf         EB env: frontend
-├── s3_iam_acces_for_eb.tf                    EB instance role: S3 read
-├── iam.tf                                    Service role + instance profile
-├── Secret_Manager.tf                         App secrets in Secrets Manager
-├── cdd_secret.tf                             Secondary secret store
-├── fraxon-variable.tf                        OAuth integration variables
-├── secret-fraxon.tf                          OAuth credentials in Secrets Manager
-├── route53_backend.tf                        API DNS record
-├── route53_frontend.tf                       Frontend DNS record
-├── output-vpc.tf                             VPC outputs
-├── variable.tf                               Top-level variables
-└── provider.tf                               AWS provider config
-```
+- Frontend: `https://dev.meridian.dev`
+- API: `https://api-dev.meridian.dev`
 
-## Why these choices
+Override `environment` and `domain_name` in `terraform.tfvars` for other deployments.
 
-**Elastic Beanstalk instead of ECS / EKS.** For a two-service web app with one DB this gives you about 80% of what container orchestration buys with 10% of the surface area to learn. The right move for small teams without an existing Kubernetes practice.
+## Repository layout
 
-**Secrets Manager, not env vars.** The DB password and the OAuth integration credentials live in Secrets Manager; EB config has Secrets Manager references rather than plaintext. Rotation is one API call, not a redeploy.
+| File | Purpose |
+| --- | --- |
+| `provider.tf` | Terraform and provider requirements |
+| `variable.tf` / `fraxon-variable.tf` | Core, DNS, SSH, and integration variables |
+| `vpc.tf` | VPC, subnets, route tables, internet gateway, NAT gateway |
+| `security_group_*.tf` / `rds_security_group.tf` | ALB, EC2, and database security groups |
+| `eb-meridian-backend-api_v3-final.tf` | API Elastic Beanstalk application and environment |
+| `eb-dashboard-frontend_v3-final.tf` | Frontend Elastic Beanstalk application and environment |
+| `rds_instance_with_secret.tf` | PostgreSQL instance and generated database password |
+| `Secret_Manager.tf`, `secret-fraxon.tf`, `cdd_secret.tf` | Secrets Manager resources |
+| `s3_deployment_artifacts.tf` | Private deployment artifact bucket |
+| `rds_restore_schema_from_s3.tf`, `s3_iam_acces_for_eb.tf`, `iam.tf` | IAM policies and instance profile wiring |
+| `route53_backend.tf`, `route53_frontend.tf` | Public DNS records |
+| `output-vpc.tf` | Useful stack outputs |
+| `terraform.tfvars.example` | Safe starter values for local configuration |
 
-**Schema bootstrap from S3.** `rds_restore_schema_from_s3.tf` wires a one-shot job that pulls the latest schema dump from S3 and applies it. Lets you rebuild RDS without losing the schema baseline. Data backups are handled separately (RDS automated snapshots).
+## Prerequisites
 
-**Single-AZ RDS, multi-AZ-ready.** Cheap to run for non-prod. Flip `multi_az = true` for prod — the subnet group already spans two AZs.
+- Terraform 1.5 or newer
+- AWS credentials configured for the target account
+- A Route 53 hosted zone for `domain_name`
+- An existing EC2 key pair for Elastic Beanstalk instances
+- A globally unique S3 bucket name for deployment artifacts
 
-## How to use this
+## Quick start
 
-This is a reference, not a module. Read it top to bottom, copy the patterns you need into your own root, swap names. Or fork and modify in place.
+1. Copy the example variables file:
+
+   ```bash
+   cp terraform.tfvars.example terraform.tfvars
+   ```
+
+2. Edit `terraform.tfvars`:
+
+   - Set `route53_zone_id` to your hosted zone ID.
+   - Set `ec2_key_name` to an existing key pair.
+   - Set `deployment_artifacts_bucket_name` to a globally unique bucket name.
+   - Restrict `admin_ssh_cidr_blocks` to trusted IP addresses.
+   - Replace all integration secret placeholders before applying.
+
+3. Initialize and review the plan:
+
+   ```bash
+   terraform init
+   terraform fmt -recursive
+   terraform validate
+   terraform plan -var-file=terraform.tfvars
+   ```
+
+4. Apply when the plan matches expectations:
+
+   ```bash
+   terraform apply -var-file=terraform.tfvars
+   ```
+
+## Configuration notes
+
+The project intentionally keeps all resources in a single root module so the full stack can be read end to end. It is meant to be a deployable reference implementation, not a reusable Terraform module.
+
+Important inputs:
+
+| Variable | Description |
+| --- | --- |
+| `project_name` | Prefix for names and tags. Defaults to `meridian`. |
+| `environment` | Environment name used in DNS and resource names. Defaults to `dev`. |
+| `domain_name` | Base DNS zone, such as `meridian.dev`. |
+| `route53_zone_id` | Hosted zone ID for the base domain. |
+| `ec2_key_name` | Existing key pair used by Elastic Beanstalk EC2 instances. |
+| `deployment_artifacts_bucket_name` | Unique S3 bucket name for deployment files. |
+| `admin_ssh_cidr_blocks` | CIDR allowlist for SSH access to instances. |
+
+Secret values should stay in local `terraform.tfvars` or your CI/CD secret store. The repo ignores `*.tfvars` by default and only commits `terraform.tfvars.example`.
+
+## Security posture
+
+- RDS is private and only accepts PostgreSQL traffic from the API EC2 security group.
+- Deployment artifacts are stored in a private S3 bucket with public access blocked.
+- Application secrets are written to AWS Secrets Manager instead of being committed.
+- Elastic Beanstalk instances receive scoped S3 and Secrets Manager permissions rather than account-wide administrator access.
+- SSH ingress is controlled by `admin_ssh_cidr_blocks`; use narrow `/32` entries whenever possible.
+
+## Cleanup
+
+Destroy the stack when it is no longer needed:
 
 ```bash
-# Prerequisites:
-#   - AWS credentials configured
-#   - terraform >= 1.5
-
-terraform init
-terraform plan -var-file=terraform.tfvars
-terraform apply -var-file=terraform.tfvars
+terraform destroy -var-file=terraform.tfvars
 ```
 
-`terraform.tfvars` is intentionally not committed. Required inputs are listed in `variable.tf`.
-
-## Cleanup notes
-
-This repo was tidied up to remove environment-specific identifiers, drop committed state files (now gitignored), and trim legacy `.tf_bak` / `.tf_old` snapshots so the working set is the only thing visible.
+Review retained data requirements before destroying production-like environments. The sample RDS configuration skips final snapshots to keep test cleanup simple.
 
 ## License
 
-MIT
+Apache License 2.0. See [`LICENSE`](LICENSE).

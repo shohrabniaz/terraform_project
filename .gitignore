@@ -7,7 +7,6 @@ crash.*.log
 
 # Terraform local
 .terraform/
-.terraform.lock.hcl
 override.tf
 override.tf.json
 *_override.tf
